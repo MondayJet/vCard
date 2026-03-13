@@ -4,128 +4,129 @@
 <meta charset="UTF-8">
 <title>Staff vCard QR Generator</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+
 <style>
-  /* Base Styles */
-  body {
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    background: #f5f7fa;
-    display: flex;
-    justify-content: center;
-    align-items: flex-start;
-    min-height: 100vh;
-    padding: 20px;
-  }
 
-  /* Container Card */
-  .container {
-    background: #1e3a8a;
-    color: #fff;
-    padding: 30px 25px;
-    border-radius: 12px;
-    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
-    max-width: 400px;
-    width: 100%;
-    text-align: center;
-  }
+body{
+  font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;
+  background:#f5f7fa;
+  display:flex;
+  justify-content:center;
+  align-items:flex-start;
+  min-height:100vh;
+  padding:20px;
+}
 
-  /* Heading */
-  h2 {
-    margin-bottom: 20px;
-    font-size: 1.8em;
-    font-weight: 600;
-  }
+.container{
+  background:#1e3a8a;
+  color:#fff;
+  padding:30px 25px;
+  border-radius:12px;
+  box-shadow:0 8px 20px rgba(0,0,0,0.2);
+  max-width:400px;
+  width:100%;
+  text-align:center;
+}
 
-  /* Input Fields */
-  input {
-    width: 100%;
-    padding: 12px;
-    margin: 8px 0;
-    border-radius: 6px;
-    border: none;
-    outline: none;
-    font-size: 1em;
-  }
+h2{
+  margin-bottom:20px;
+}
 
-  input::placeholder {
-    color: #cbd5e1;
-  }
+input{
+  width:100%;
+  padding:12px;
+  margin:8px 0;
+  border-radius:6px;
+  border:none;
+  outline:none;
+  font-size:1em;
+}
 
-  /* Button */
-  button {
-    background-color: #3b82f6;
-    color: #fff;
-    font-size: 1.1em;
-    font-weight: 600;
-    border: none;
-    border-radius: 8px;
-    padding: 12px;
-    cursor: pointer;
-    margin-top: 12px;
-    transition: 0.3s ease;
-  }
+button{
+  background:#3b82f6;
+  color:#fff;
+  font-size:1em;
+  font-weight:600;
+  border:none;
+  border-radius:8px;
+  padding:12px;
+  cursor:pointer;
+  margin-top:10px;
+}
 
-  button:hover {
-    background-color: #2563eb;
-  }
+button:hover{
+  background:#2563eb;
+}
 
-  /* QR Code Container */
-  #qrcode {
-    margin-top: 25px;
-    padding: 15px;
-    background: #ffffff;
-    display: inline-block;
-    border-radius: 12px;
-    box-shadow: 0 6px 15px rgba(0,0,0,0.15);
-  }
+#downloadBtn{
+  background:#16a34a;
+}
 
-  /* Responsive */
-  @media (max-width: 450px) {
-    .container {
-      padding: 20px 15px;
-    }
-    #qrcode {
-      width: 180px !important;
-      height: 180px !important;
-    }
-  }
+#downloadBtn:hover{
+  background:#15803d;
+}
+
+#qrcode{
+  margin-top:20px;
+  padding:15px;
+  background:#fff;
+  border-radius:12px;
+}
+
+svg{
+  width:200px;
+  height:200px;
+}
+
 </style>
 </head>
+
 <body>
 
 <div class="container">
-  <h2>Staff vCard QR Generator</h2>
 
-  <input id="name" placeholder="Full Name">
-  <input id="email" placeholder="Email Address">
-  <input id="role" placeholder="Role">
-  <input id="website" placeholder="Company Website">
-  <input id="phone" placeholder="Phone Number">
-  <input id="location" placeholder="Office Location">
-  <input id="company" placeholder="Company">
+<h2>Staff vCard QR Generator</h2>
 
-  <button id="generateBtn">Generate vCard QR Code</button>
+<input id="name" placeholder="Full Name">
+<input id="email" placeholder="Email Address">
+<input id="role" placeholder="Role">
+<input id="website" placeholder="Company Website">
+<input id="phone" placeholder="Phone Number">
+<input id="location" placeholder="Office Location">
+<input id="company" placeholder="Company">
 
-  <div id="qrcode"></div>
+<button id="generateBtn">Generate QR Code</button>
+<button id="downloadBtn">Download SVG</button>
+
+<div id="qrcode"></div>
+
 </div>
 
 <script>
-const generateBtn = document.getElementById('generateBtn');
 
-generateBtn.addEventListener('click', () => {
-  const fields = ['name', 'email', 'website', 'phone', 'location', 'company','role'];
+const generateBtn = document.getElementById("generateBtn");
+const downloadBtn = document.getElementById("downloadBtn");
+
+generateBtn.addEventListener("click", () => {
+
+  const fields = ['name','email','website','phone','location','company','role'];
   const data = {};
 
-  for (let field of fields) {
+  for(let field of fields){
+
     const value = document.getElementById(field).value.trim();
-    if (!value && field !== 'company') { // company is optional
+
+    if(!value && field !== 'company'){
       alert(`Please fill in the ${field} field`);
       return;
     }
+
     data[field] = value;
   }
 
-  const vCard = 
+const vCard =
 `BEGIN:VCARD
 VERSION:3.0
 FN:${data.name}
@@ -137,18 +138,50 @@ ADR:;;${data.location};;;;
 URL:${data.website}
 END:VCARD`;
 
-  const qrDiv = document.getElementById('qrcode');
-  qrDiv.innerHTML = ''; // Clear previous QR
+const qrDiv = document.getElementById("qrcode");
+qrDiv.innerHTML = "";
 
-  new QRCode(qrDiv, {
-    text: vCard,
-    width: 200,
-    height: 200,
-    colorDark: "#1e3a8a",
-    colorLight: "#e0e7ff",
-    correctLevel: QRCode.CorrectLevel.H
-  });
+const qr = qrcode(0,"H");
+qr.addData(vCard);
+qr.make();
+
+qrDiv.innerHTML = qr.createSvgTag({
+  cellSize:4,
+  margin:2
 });
+
+});
+
+
+downloadBtn.addEventListener("click", () => {
+
+  const svg = document.querySelector("#qrcode svg");
+
+  if(!svg){
+    alert("Generate a QR code first");
+    return;
+  }
+
+  const serializer = new XMLSerializer();
+  const svgBlob = new Blob(
+    [serializer.serializeToString(svg)],
+    {type:"image/svg+xml"}
+  );
+
+  const url = URL.createObjectURL(svgBlob);
+
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "staff-vcard-qr.svg";
+
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+
+  URL.revokeObjectURL(url);
+
+});
+
 </script>
 
 </body>
